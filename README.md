@@ -1,5 +1,7 @@
 # When AI Advice Spills Over
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24764513.svg)](https://doi.org/10.5281/zenodo.24764513)
+
 **Yuanyuan Liu** · CISC 670 Artificial Intelligence, Fall 2026 · Nova Southeastern University, College of
 Computing, AI, and Cybersecurity · Instructor: Prof. Wei Li
 
