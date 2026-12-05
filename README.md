@@ -85,7 +85,7 @@ Invoke-Item results\index.html
 | Where | What |
 |---|---|
 | `results/index.html` | The results page: overview, main results, figures, all tables. Opens in any browser. |
-| `results/results_tables.md` | Every result number in one file (Tables 1 to 11). |
+| `results/results_tables.md` | Every result number in one file (Tables 1 to 12). |
 | `figures/` | The six figures as PNG files. |
 | `results/*.csv`, `results/*.json` | Detailed outputs of each analysis. |
 
@@ -98,6 +98,7 @@ With Python 3.13 and the package versions in `requirements.txt`, these numbers i
 |---|---|---|
 | AI-silent findings, Design 1: omnibus test | 1 | chi2 436.7, p 0.0005 |
 | AI-silent findings, Design 2: omnibus test | 1 | chi2 246.4, p 0.0005 |
+| Same test, shuffling whole blocks of reads (D1; D2) | 12 | chi2 297.7, p 0.0002; chi2 183.5, p 0.0005 |
 | Unrelated findings (U), Design 1: mean effect | 1 | −0.00240, p 0.0005 |
 | AI value on the related finding, given truth (E5a) | 6 | D1 +0.03093 (t 7.35); D2 +0.02506 (t 7.18) |
 | AI error carried over (E5b) | 6 | D1 +0.01840 (t 4.56); D2 +0.01402 (t 4.59) |
@@ -113,6 +114,7 @@ With Python 3.13 and the package versions in `requirements.txt`, these numbers i
 | `src/run_all.py` | Entry point: checks the data, runs everything below, writes the tables, figures and results page. |
 | `src/common.py` | Loads the Collab-CXR file into one row per read and one column per finding; infers which finding sits under which. |
 | `src/e1_silent_spillover.py` | Main test: does showing the AI change answers on the 89 findings it does not rate? |
+| `src/e1_block_permutation.py` | The main test again, shuffling whole blocks of reads, because the experiment assigned conditions in blocks. |
 | `src/e2_breakdown.py` | How much spillover would overturn a published finding-by-finding display rule. |
 | `src/e3_mechanism.py` | Size of the spillover and a fake-label check of the test. |
 | `src/e4_dose_response.py` | Does the spillover grow with what the AI shows? |

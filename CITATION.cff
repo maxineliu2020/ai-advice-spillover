@@ -13,8 +13,8 @@ authors:
 license: MIT
 doi: 10.5281/zenodo.24764513
 repository-code: "https://github.com/maxineliu2020/ai-advice-spillover"
-version: 1.0.0
-date-released: 2026-12-02
+version: 1.1.0
+date-released: 2026-12-05
 keywords:
   - human-AI collaboration
   - radiology

@@ -8,8 +8,9 @@ Project:    Spillover of AI-panel display onto unscored findings (Collab-CXR)
 Single entry point: python src/run_all.py  (works from the project folder or anywhere).
 
 1. Ensures data/data_public.txt.gz exists (downloads the public OSF file if missing) and checks SHA-256.
-2. Runs E1 (silent-finding spillover test), E2 (breakdown analysis of the published row-level rule),
-   E3 (magnitude, value-dependence check, negative control), E4 (exploratory dose-response).
+2. Runs E1 (silent-finding spillover test) and its repeat with whole-block permutation, E2 (breakdown
+   analysis of the published row-level rule), E3 (magnitude, value-dependence check, negative control),
+   E4 (exploratory dose-response), and E5 to E13.
 3. Writes results/results_tables.md (all result numbers), the figures, and the results page
    results/index.html.
 All random seeds are fixed inside each script.
@@ -140,6 +141,16 @@ def tables():
                 continue
             for st, y in x.items():
                 L.append(f"| {d} | {k} | {st} | {y['level1']:+.5f} | {y['level0']:+.5f} | {y['diff']:+.5f} [{y['ci95'][0]:+.5f}, {y['ci95'][1]:+.5f}] | {y['p_boot']:.3f} |")
+    eb = json.loads((R / "e1_block_permutation.json").read_text())
+    L += ["", "## Table 12. Table 1 repeated with whole-block permutation (conditions were assigned in blocks of "
+          "consecutive reads: 15 per block in D1, 5 in D2; 4000 permutations)", "",
+          "| Outcome | Design | Class (k) | Omnibus chi2 | p omnibus | Mean effect | p mean |",
+          "|---|---|---|---|---|---|---|"]
+    for r in eb:
+        for c in ["all", "A", "D", "U"]:
+            x = r[c]
+            L.append(f"| {r['outcome']} | D{r['design']} | {c} ({x['k']}) | {x['omnibus_chi2']:.1f} | "
+                     f"{x['p_omnibus']:.4f} | {x['mean_effect']:+.5f} | {x['p_mean_two_sided']:.4f} |")
     (R / "results_tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))
 
@@ -149,8 +160,8 @@ def main():
     t0 = time.time()
     (C.ROOT / "results").mkdir(exist_ok=True)
     ensure_data()
-    import e1_silent_spillover, e2_breakdown, e3_mechanism, e4_dose_response, e5_channels, e8_e9_robustness, e10_tschandl, e11_e13_moderators, figures
-    for name, mod in [("E1", e1_silent_spillover), ("E2", e2_breakdown), ("E3", e3_mechanism),
+    import e1_silent_spillover, e1_block_permutation, e2_breakdown, e3_mechanism, e4_dose_response, e5_channels, e8_e9_robustness, e10_tschandl, e11_e13_moderators, figures
+    for name, mod in [("E1", e1_silent_spillover), ("E1 block", e1_block_permutation), ("E2", e2_breakdown), ("E3", e3_mechanism),
                       ("E4", e4_dose_response), ("E5-E7", e5_channels), ("E8-E9", e8_e9_robustness), ("E10", e10_tschandl), ("E11-E13", e11_e13_moderators)]:
         t = time.time()
         mod.main()

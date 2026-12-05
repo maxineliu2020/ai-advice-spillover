@@ -82,7 +82,8 @@ def numbers():
     e1 = {(r["design"], r["outcome"]): r for r in load("e1_summary.json")}
     e5 = {(t["run"], t["test"]): t for t in load("e5_summary.json")["e5"]}
     e89 = load("e8_e9_summary.json")
-    return {"e1": e1, "e5": e5, "e8": e89["e8"], "e9": e89["e9"], "e10": load("e10_tschandl.json"),
+    e1b = {(r["design"], r["outcome"]): r for r in load("e1_block_permutation.json")}
+    return {"e1": e1, "e1b": e1b, "e5": e5, "e8": e89["e8"], "e9": e89["e9"], "e10": load("e10_tschandl.json"),
             "m": load("e11_e13_summary.json")}
 
 
@@ -136,14 +137,17 @@ data were collected. They should be read as a careful first observation that nee
 def technical_cards(n):
     e5, e8, e9, m = n["e5"], n["e8"], n["e9"], n["m"]
     d1, d2 = n["e1"][(1, "prob")], n["e1"][(2, "prob")]
+    b1, b2 = n["e1b"][(1, "prob")], n["e1b"][(2, "prob")]
     s8 = sum(t["p_perm"] < 0.05 and t["coef"] > 0 for t in e8)
     spill = [t["spill_adj"] for t in e9]
     return [
         ("Display effect on AI-silent findings",
          f"Sharp null of no effect on all {d1['n_silent']} AI-silent findings rejected by within-stratum randomization "
          f"tests: omnibus p {fmt_p(d1['all']['p_omnibus'])} (Design 1, {d1['n_readers']} readers) and "
-         f"p {fmt_p(d2['all']['p_omnibus'])} (Design 2, {d2['n_readers']} readers). p-values are bounded below by "
-         f"2,000 permutations."),
+         f"p {fmt_p(d2['all']['p_omnibus'])} (Design 2, {d2['n_readers']} readers). Because conditions were assigned "
+         f"in blocks of consecutive reads, the test was repeated shuffling whole blocks: omnibus p "
+         f"{fmt_p(b1['all']['p_omnibus'])} (D1) and {fmt_p(b2['all']['p_omnibus'])} (D2), with smaller chi2 values "
+         f"({b1['all']['omnibus_chi2']:.1f} and {b2['all']['omnibus_chi2']:.1f}; Table 12)."),
         ("Association with the AI value on the related finding",
          f"For class-A findings, the effect increases with the AI probability for the parent, conditional on panel "
          f"truth of both findings: +{e5[('D1', 'E5a_value_given_truth')]['coef']:.3f} (D1), "
@@ -224,6 +228,10 @@ def limitations(n):
         "Interface and judgement channels cannot be separated, because visibility is itself affected by the display.",
         "Effect sizes are small on the 0 to 1 probability scale, and the truth controls are reader panels that carry "
         "their own error.",
+        "Readers received conditions in blocks of consecutive reads. The main test was repeated by shuffling whole "
+        "blocks and still holds (Table 12), but the average reduction in error on silent findings becomes borderline "
+        f"(p {fmt_p(n['e1b'][(1, 'abserr_us')]['all']['p_mean_two_sided'])} in D1). The dose-response, visibility and "
+        "U* tests still shuffle single reads and should be read as exploratory.",
     ]
 
 

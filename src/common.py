@@ -37,10 +37,16 @@ def sha256(path):
 
 
 def load():
-    """Return dict with reads (index table), Y (reads x 104 probabilities), case-level tables."""
+    """Return dict with reads (index table), Y (reads x 104 probabilities), case-level tables.
+
+    The raw file is checked on every call; the cache is used only if it was built from that same file."""
+    assert DATA.exists(), "data/data_public.txt.gz not found; run src/run_all.py to download it"
+    h = sha256(DATA)
+    assert h == EXPECTED_SHA256, "data_public.txt.gz hash mismatch"
     if CACHE.exists():
-        return pd.read_pickle(CACHE)
-    assert sha256(DATA) == EXPECTED_SHA256, "data_public.txt.gz hash mismatch"
+        cached = pd.read_pickle(CACHE)
+        if isinstance(cached, dict) and cached.get("source_sha256") == h:
+            return cached
     cols = ["design", "experiment_id", "uid_clean", "patient_id", "pathology", "treatment",
             "probability", "visible", "level", "with_ai", "with_ch", "group_ground_truth",
             "alg_pred", "chexbert_label", "gt_average_us", "gt_average_vietnam",
@@ -62,7 +68,7 @@ def load():
     V = V[paths].astype(float)
     reads = Y.index.to_frame(index=False)
     out = {"reads": reads, "Y": Y.reset_index(drop=True), "V": V.reset_index(drop=True),
-           "case": case, "paths": paths}
+           "case": case, "paths": paths, "source_sha256": h}
     pd.to_pickle(out, CACHE)
     return out
 
